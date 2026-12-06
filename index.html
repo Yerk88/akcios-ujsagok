@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17251e"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Akciós Újságok">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Akciós Újságok</title>
+<style>
+:root{--bg:#f4f6f2;--ink:#17251e;--muted:#6d786f;--green:#1d6b45;--card:#fff;--line:#e4e9e3}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#17251e;color:white;padding:28px 18px 24px;border-radius:0 0 24px 24px}
+.wrap{max-width:760px;margin:auto} .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9d4c3}
+h1{font-size:30px;margin:7px 0 5px} header p{margin:0;color:#d7e3da;font-size:14px}
+main{padding:18px 14px 40px} .search{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;font-size:16px;background:white;outline:none}
+.filters{display:flex;gap:8px;overflow:auto;padding:13px 0 16px}
+.chip{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 14px;white-space:nowrap;color:var(--ink)}
+.chip.active{background:var(--ink);color:white;border-color:var(--ink)}
+.topline{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 12px;gap:8px}
+.topline strong{font-size:15px} .topline span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;min-height:155px;display:flex;flex-direction:column;box-shadow:0 2px 8px #14271a08}
+.logo{height:42px;width:42px;border-radius:13px;background:#edf4ee;display:grid;place-items:center;font-weight:800;color:var(--green);font-size:16px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 4px} .card small{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:7px;margin-top:auto;padding-top:13px}
+.open{flex:1;text-align:center;text-decoration:none;background:var(--green);color:white;border-radius:10px;padding:10px 7px;font-size:13px;font-weight:650}
+.fav{border:1px solid var(--line);background:white;border-radius:10px;padding:8px 11px;font-size:17px}
+.note{background:#fff8e7;border:1px solid #f0e2bd;color:#665126;padding:13px 14px;border-radius:14px;font-size:13px;line-height:1.45;margin:18px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 12px 24px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px 10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Saját bevásárló segéd</div><h1>Akciós Újságok</h1><p>12 üzlet kiadványa egy helyen · Magyarország</p></div></header>
+<main class="wrap">
+<input class="search" id="search" placeholder="Keresés üzletre…" autocomplete="off" aria-label="Keresés üzletre">
+<div class="filters" id="filters">
+<button class="chip active" data-cat="Mind">Mind</button><button class="chip" data-cat="Élelmiszer">Élelmiszer</button><button class="chip" data-cat="Drogéria">Drogéria</button><button class="chip" data-cat="Egyéb">Egyéb</button><button class="chip" data-cat="Kedvencek">Kedvencek ♥</button>
+</div>
+<div class="topline"><strong id="count">12 üzlet</strong><span>Az újság a kereskedő oldalán nyílik meg</span></div>
+<section class="grid" id="grid"></section>
+<div class="note"><b>Fontos:</b> ez az első, működő kezdőváltozat. A hivatalos oldalakat nyitja meg; a teljesen automatikus háttérfrissítéshez külön szerveres adatgyűjtés és az áruházak által engedélyezett adatforrás vagy feed szükséges. Ahol a közvetlen újságoldal még nincs ellenőrizve, ott az adott üzlet hivatalos webhelyére szűkített keresés indul.</div>
+</main>
+<footer>Az akciók érvényességét és az üzletenkénti feltételeket mindig ellenőrizd a kereskedő oldalán.</footer>
+<script>
+const shops = [{"name": "Lidl", "cat": "Élelmiszer", "url": "https://www.lidl.hu/c/szorolap/s10013623", "kind": "Hivatalos újság"}, {"name": "ALDI", "cat": "Élelmiszer", "url": "https://www.aldi.hu/online-akcios-ujsag", "kind": "Hivatalos újság"}, {"name": "PENNY", "cat": "Élelmiszer", "url": "https://www.penny.hu/reklamujsag", "kind": "Hivatalos újság"}, {"name": "Tesco", "cat": "Élelmiszer", "url": "https://www.tesco.hu/akciok/katalogusok", "kind": "Hivatalos katalógus"}, {"name": "SPAR", "cat": "Élelmiszer", "url": "https://www.google.com/search?q=site%3Aspar.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "Auchan", "cat": "Élelmiszer", "url": "https://auchan.hu/katalogusok", "kind": "Hivatalos katalógus"}, {"name": "Rossmann", "cat": "Drogéria", "url": "https://www.google.com/search?q=site%3Arossmann.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "dm", "cat": "Drogéria", "url": "https://www.google.com/search?q=site%3Adm.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "Pepco", "cat": "Egyéb", "url": "https://www.google.com/search?q=site%3Apepco.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "JYSK", "cat": "Egyéb", "url": "https://jysk.hu/campaign", "kind": "Hivatalos reklámújság"}, {"name": "METRO", "cat": "Élelmiszer", "url": "https://www.google.com/search?q=site%3Ametro.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "CBA", "cat": "Élelmiszer", "url": "https://www.google.com/search?q=site%3Acba.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}];
+let category='Mind';
+const favorites = new Set(JSON.parse(localStorage.getItem('favShops')||'[]'));
+const grid=document.getElementById('grid'), search=document.getElementById('search'), count=document.getElementById('count');
+function render(){
+ const q=search.value.trim().toLocaleLowerCase('hu');
+ const items=shops.filter(s=>(category==='Mind'||(category==='Kedvencek'?favorites.has(s.name):s.cat===category))&&s.name.toLocaleLowerCase('hu').includes(q));
+ count.textContent=items.length+' üzlet';
+ grid.innerHTML=items.length?items.map(s=>`<article class="card"><div class="logo">${s.name.slice(0,2).toUpperCase()}</div><h2>${s.name}</h2><small>${s.cat} · ${s.kind}</small><div class="actions"><a class="open" href="${s.url}" target="_blank" rel="noopener">Újság megnyitása ↗</a><button class="fav" aria-label="Kedvenc" data-fav="${s.name}">${favorites.has(s.name)?'♥':'♡'}</button></div></article>`).join(''):'<div class="empty">Nincs találat.</div>';
+ grid.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.fav;favorites.has(n)?favorites.delete(n):favorites.add(n);localStorage.setItem('favShops',JSON.stringify([...favorites]));render();}));
+}
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');category=b.dataset.cat;render();}));
+search.addEventListener('input',render);render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
