@@ -30,6 +30,23 @@ main{padding:18px 14px 40px} .search{width:100%;padding:14px 16px;border:1px sol
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 12px 24px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px 10px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.reader{position:fixed;inset:0;background:#f4f6f2;z-index:20;display:none;flex-direction:column}
+.reader.show{display:flex}
+.readerHead{background:#17251e;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.readerHead strong{flex:1;font-size:16px}
+.closeReader{border:0;background:#ffffff20;color:#fff;border-radius:10px;padding:9px 12px;font-size:14px}
+.modeSwitch{display:flex;gap:6px;padding:10px;background:#fff;border-bottom:1px solid var(--line)}
+.modeSwitch button{flex:1;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 8px;font-size:13px;color:var(--ink)}
+.modeSwitch button.active{background:#17251e;color:#fff;border-color:#17251e}
+.readerBody{flex:1;min-height:0;overflow:auto;background:#e8ece8}
+.readerFrame{display:block;width:100%;height:100%;min-height:65vh;border:0;background:#fff}
+.readerBody.flip{overflow:hidden}
+.readerBody.flip .readerFrame{height:100%;min-height:0}
+.readerBody.gallery{overflow:auto}
+.readerBody.gallery .readerFrame{height:calc(100vh - 122px);min-height:650px}
+.readerFoot{background:#fff;padding:10px 14px;color:var(--muted);font-size:12px;line-height:1.4;border-top:1px solid var(--line)}
+
 </style></head>
 <body>
 <header><div class="wrap"><div class="eyebrow">Saját bevásárló segéd</div><h1>Akciós Újságok</h1><p>12 üzlet kiadványa egy helyen · Magyarország</p></div></header>
@@ -38,10 +55,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 12px 24px
 <div class="filters" id="filters">
 <button class="chip active" data-cat="Mind">Mind</button><button class="chip" data-cat="Élelmiszer">Élelmiszer</button><button class="chip" data-cat="Drogéria">Drogéria</button><button class="chip" data-cat="Egyéb">Egyéb</button><button class="chip" data-cat="Kedvencek">Kedvencek ♥</button>
 </div>
-<div class="topline"><strong id="count">12 üzlet</strong><span>Az újság a kereskedő oldalán nyílik meg</span></div>
+<div class="topline"><strong id="count">12 üzlet</strong><span>Az újság megnyitásához koppints egy üzletre</span></div>
 <section class="grid" id="grid"></section>
-<div class="note"><b>Fontos:</b> ez az első, működő kezdőváltozat. A hivatalos oldalakat nyitja meg; a teljesen automatikus háttérfrissítéshez külön szerveres adatgyűjtés és az áruházak által engedélyezett adatforrás vagy feed szükséges. Ahol a közvetlen újságoldal még nincs ellenőrizve, ott az adott üzlet hivatalos webhelyére szűkített keresés indul.</div>
+<div class="note"><b>Fontos:</b> ez a változat már tartalmazza a két nézet közötti kapcsolót és a beágyazott megjelenítési próbát. Egyes kereskedők biztonsági beállításai megtilthatják, hogy az oldaluk más alkalmazásban jelenjen meg; ilyenkor az eredeti oldal új lapon nyitható meg. Az automatikus újságfelismeréshez és frissítéshez továbbra is külön, engedélyezett adatforrásokra épülő háttérfolyamat szükséges.</div>
 </main>
+
+<div class="reader" id="reader" aria-hidden="true">
+ <div class="readerHead"><strong id="readerTitle">Akciós újság</strong><button class="closeReader" id="closeReader">Bezárás ✕</button></div>
+ <div class="modeSwitch" role="group" aria-label="Újság nézet">
+  <button type="button" data-mode="flip" id="flipMode" class="active">↔ Lapozható nézet</button>
+  <button type="button" data-mode="gallery" id="galleryMode">↓ Görgethető nézet</button>
+ </div>
+ <div class="readerBody flip" id="readerBody">
+  <iframe class="readerFrame" id="readerFrame" title="Akciós újság megjelenítése" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ </div>
+ <div class="readerFoot">Ha az üzlet weboldala nem engedélyezi a beágyazott megjelenítést, a tartalom itt nem fog betöltődni. Ilyenkor a „Megnyitás új lapon” gombbal az eredeti hivatalos oldalon nézheted meg. A nézetválasztást az alkalmazás megjegyzi.</div>
+ <div style="padding:0 14px 12px;background:#fff"><a id="externalOpen" class="open" href="#" target="_blank" rel="noopener" style="display:block">Megnyitás új lapon ↗</a></div>
+</div>
+
 <footer>Az akciók érvényességét és az üzletenkénti feltételeket mindig ellenőrizd a kereskedő oldalán.</footer>
 <script>
 const shops = [{"name": "Lidl", "cat": "Élelmiszer", "url": "https://www.lidl.hu/c/szorolap/s10013623", "kind": "Hivatalos újság"}, {"name": "ALDI", "cat": "Élelmiszer", "url": "https://www.aldi.hu/online-akcios-ujsag", "kind": "Hivatalos újság"}, {"name": "PENNY", "cat": "Élelmiszer", "url": "https://www.penny.hu/reklamujsag", "kind": "Hivatalos újság"}, {"name": "Tesco", "cat": "Élelmiszer", "url": "https://www.tesco.hu/akciok/katalogusok", "kind": "Hivatalos katalógus"}, {"name": "SPAR", "cat": "Élelmiszer", "url": "https://www.google.com/search?q=site%3Aspar.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "Auchan", "cat": "Élelmiszer", "url": "https://auchan.hu/katalogusok", "kind": "Hivatalos katalógus"}, {"name": "Rossmann", "cat": "Drogéria", "url": "https://www.google.com/search?q=site%3Arossmann.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "dm", "cat": "Drogéria", "url": "https://www.google.com/search?q=site%3Adm.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "Pepco", "cat": "Egyéb", "url": "https://www.google.com/search?q=site%3Apepco.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "JYSK", "cat": "Egyéb", "url": "https://jysk.hu/campaign", "kind": "Hivatalos reklámújság"}, {"name": "METRO", "cat": "Élelmiszer", "url": "https://www.google.com/search?q=site%3Ametro.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}, {"name": "CBA", "cat": "Élelmiszer", "url": "https://www.google.com/search?q=site%3Acba.hu+akci%C3%B3s+%C3%BAjs%C3%A1g", "kind": "Hivatalos forrás keresése"}];
@@ -52,11 +83,41 @@ function render(){
  const q=search.value.trim().toLocaleLowerCase('hu');
  const items=shops.filter(s=>(category==='Mind'||(category==='Kedvencek'?favorites.has(s.name):s.cat===category))&&s.name.toLocaleLowerCase('hu').includes(q));
  count.textContent=items.length+' üzlet';
- grid.innerHTML=items.length?items.map(s=>`<article class="card"><div class="logo">${s.name.slice(0,2).toUpperCase()}</div><h2>${s.name}</h2><small>${s.cat} · ${s.kind}</small><div class="actions"><a class="open" href="${s.url}" target="_blank" rel="noopener">Újság megnyitása ↗</a><button class="fav" aria-label="Kedvenc" data-fav="${s.name}">${favorites.has(s.name)?'♥':'♡'}</button></div></article>`).join(''):'<div class="empty">Nincs találat.</div>';
+ grid.innerHTML=items.length?items.map(s=>`<article class="card"><div class="logo">${s.name.slice(0,2).toUpperCase()}</div><h2>${s.name}</h2><small>${s.cat} · ${s.kind}</small><div class="actions"><button class="open" type="button" data-open="${s.name}" style="border:0;cursor:pointer">Újság megtekintése</button><button class="fav" aria-label="Kedvenc" data-fav="${s.name}">${favorites.has(s.name)?'♥':'♡'}</button></div></article>`).join(''):'<div class="empty">Nincs találat.</div>';
  grid.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.fav;favorites.has(n)?favorites.delete(n):favorites.add(n);localStorage.setItem('favShops',JSON.stringify([...favorites]));render();}));
 }
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');category=b.dataset.cat;render();}));
 search.addEventListener('input',render);render();
+
+const reader=document.getElementById('reader'), readerTitle=document.getElementById('readerTitle');
+const readerFrame=document.getElementById('readerFrame'), readerBody=document.getElementById('readerBody');
+const externalOpen=document.getElementById('externalOpen');
+let viewMode=localStorage.getItem('flyerViewMode')||'flip';
+let currentShop=null;
+function setViewMode(mode){
+ viewMode=mode; localStorage.setItem('flyerViewMode',mode);
+ readerBody.classList.toggle('flip',mode==='flip');
+ readerBody.classList.toggle('gallery',mode==='gallery');
+ document.getElementById('flipMode').classList.toggle('active',mode==='flip');
+ document.getElementById('galleryMode').classList.toggle('active',mode==='gallery');
+}
+function openReader(name){
+ const shop=shops.find(x=>x.name===name); if(!shop)return;
+ currentShop=shop; readerTitle.textContent=shop.name+' – akciós újság';
+ readerFrame.src=shop.url; externalOpen.href=shop.url;
+ setViewMode(viewMode); reader.classList.add('show'); reader.setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';
+}
+document.getElementById('closeReader').addEventListener('click',()=>{
+ reader.classList.remove('show'); reader.setAttribute('aria-hidden','true');
+ readerFrame.src='about:blank'; document.body.style.overflow='';
+});
+document.getElementById('flipMode').addEventListener('click',()=>setViewMode('flip'));
+document.getElementById('galleryMode').addEventListener('click',()=>setViewMode('gallery'));
+grid.addEventListener('click',e=>{
+ const b=e.target.closest('[data-open]'); if(b)openReader(b.dataset.open);
+});
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
